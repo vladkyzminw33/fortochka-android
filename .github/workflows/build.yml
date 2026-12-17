@@ -81,6 +81,8 @@ jobs:
         run: |
           mkdir out
           cp app/build/outputs/apk/release/app-release-unsigned.apk out/Fortochka-0.1.${{ github.run_number }}-unsigned.apk
+          # the signer, so the APK can be signed outside CI with the private key
+          cp "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" out/apksigner.jar
           ls -la out
 
       - uses: actions/upload-artifact@v4
@@ -95,4 +97,6 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: Build ${{ github.run_number }} (unsigned)
           prerelease: true
-          files: out/*.apk
+          files: |
+            out/*.apk
+            out/apksigner.jar
