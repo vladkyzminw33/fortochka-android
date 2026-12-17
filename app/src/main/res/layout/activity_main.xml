@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:fitsSystemWindows="true">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="40dp" android:layout_height="40dp"
+                android:src="@drawable/logo" android:contentDescription="@null" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:text="Форточка"
+                android:textSize="24sp" android:textStyle="bold" android:textColor="@color/text" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:text=" VPN "
+                android:background="@color/yellow" android:textColor="#13234A"
+                android:textSize="13sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="Свежий воздух для интернета"
+            android:textColor="@color/muted" android:textSize="14sp" />
+
+        <FrameLayout android:id="@+id/power" android:layout_width="190dp" android:layout_height="190dp"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="32dp"
+            android:background="@drawable/power_off" android:clickable="true" android:focusable="true">
+            <ImageView android:id="@+id/powerIcon" android:layout_width="80dp" android:layout_height="80dp"
+                android:layout_gravity="center" android:src="@drawable/ic_power" android:alpha="0.6"
+                android:contentDescription="Подключить" />
+        </FrameLayout>
+
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:gravity="center" android:text="Отключено"
+            android:textSize="22sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:gravity="center" android:text=""
+            android:textColor="@color/muted" android:textSize="14sp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp" android:background="@drawable/card"
+            android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Ключ доступа" android:textStyle="bold" android:textSize="16sp" />
+            <TextView android:id="@+id/server" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:text="Ключ не добавлен"
+                android:textColor="@color/muted" android:textSize="14sp" />
+            <EditText android:id="@+id/key" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:background="@drawable/field" android:padding="12dp"
+                android:hint="vless://… или ссылка подписки" android:textColorHint="#5D74A8"
+                android:textSize="13sp" android:inputType="textUri|textMultiLine" android:maxLines="4"
+                android:importantForAutofill="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:orientation="horizontal">
+                <Button android:id="@+id/paste" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="46dp" android:background="@drawable/btn_ghost"
+                    android:text="Вставить" android:textAllCaps="false" android:textColor="@color/text" />
+                <Space android:layout_width="10dp" android:layout_height="1dp" />
+                <Button android:id="@+id/save" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="46dp" android:background="@drawable/btn"
+                    android:text="Сохранить" android:textAllCaps="false" android:textColor="@color/text" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:background="@drawable/card"
+            android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Что пускать через VPN" android:textStyle="bold" android:textSize="16sp" />
+            <RadioGroup android:id="@+id/mode" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp">
+                <RadioButton android:id="@+id/modeAll" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Все приложения" android:textSize="15sp" />
+                <RadioButton android:id="@+id/modeInclude" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Только выбранные (например, Telegram)" android:textSize="15sp" />
+                <RadioButton android:id="@+id/modeExclude" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Все, кроме выбранных (например, игры)" android:textSize="15sp" />
+            </RadioGroup>
+            <Button android:id="@+id/apps" android:layout_width="match_parent" android:layout_height="46dp"
+                android:layout_marginTop="8dp" android:background="@drawable/btn_ghost"
+                android:text="Выбрать приложения" android:textAllCaps="false" android:textColor="@color/text" />
+            <CheckBox android:id="@+id/ru" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Российские сайты — напрямую, без VPN"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/version" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:gravity="center" android:textColor="#5D74A8"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
