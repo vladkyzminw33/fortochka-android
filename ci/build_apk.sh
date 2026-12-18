@@ -16,7 +16,8 @@ if [ "$rc" != "0" ]; then
 fi
 set -e
 mkdir -p out
-cp app/build/outputs/apk/release/app-release-unsigned.apk "out/Fortochka-0.1.$N-unsigned.apk"
+cp app/build/outputs/apk/release/app-release-unsigned.apk "out/Fortochka-unsigned.apk"
+echo "0.1.$N" > out/version.txt
 cp "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" out/apksigner.jar
 ls -la out
 echo "## APK ready: Fortochka-0.1.$N" >> "$GITHUB_STEP_SUMMARY"
