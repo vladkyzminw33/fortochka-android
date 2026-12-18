@@ -47,13 +47,15 @@ object VpnStatus {
     @Volatile var error: String? = null
     @Volatile var since = 0L
     @Volatile var serverName = ""
+    @Volatile var check = ""
     private val listeners = mutableSetOf<() -> Unit>()
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
     fun set(s: VpnState, err: String? = null) {
+        if (s == VpnState.CONNECTED && state != s) since = System.currentTimeMillis()
         state = s
         if (err != null || s == VpnState.STARTING) error = err
-        if (s == VpnState.CONNECTED) since = System.currentTimeMillis()
+        if (s != VpnState.CONNECTED) check = ""
         main.post { synchronized(listeners) { listeners.toList() }.forEach { it() } }
     }
 
@@ -144,7 +146,8 @@ class FortVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         return Config.build(
             server, mode, apps, Prefs.ruDirect,
             assetFile("geosite-category-ru.srs"), assetFile("geoip-ru.srs"), packageName,
-        )
+            AppLog.coreLog.path,
+        ).also { AppLog.write("config: ${server.name} ${server.host}:${server.port} ${server.security}/${server.network} flow=${server.flow.ifBlank { "-" }} mode=$mode apps=${apps.size} ru=${Prefs.ruDirect}") }
     }
 
     private fun isInstalled(pkg: String) = try {
@@ -157,16 +160,21 @@ class FortVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         try {
             FortApp.setupError?.let { throw IllegalStateException(it) }
             if (prepare(this) != null) throw KeyException("Нет разрешения на VPN — нажмите кнопку ещё раз")
+            AppLog.startSession()
             val config = buildConfig()
             NetMonitor.start()
+            AppLog.write("network: ${NetMonitor.defaultNetwork?.let { FortApp.connectivity.getLinkProperties(it)?.interfaceName } ?: "none"}")
             val server = CommandServer(this, this)
             server.start()
             commandServer = server
             server.startOrReloadService(config, OverrideOptions())
             VpnStatus.set(VpnState.CONNECTED)
             showNotification("Подключено · ${VpnStatus.serverName}")
+            AppLog.write("started")
+            Thread { selfTest() }.start()
         } catch (e: Throwable) {
             Log.e(TAG, "start", e)
+            AppLog.write("start failed: ${e.message ?: e}")
             cleanup()
             VpnStatus.set(VpnState.STOPPED, friendly(e))
             stopForegroundCompat()
@@ -183,6 +191,33 @@ class FortVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         } catch (e: Throwable) {
             Log.e(TAG, "reload", e)
             VpnStatus.error = friendly(e)
+            VpnStatus.set(VpnStatus.state)
+        }
+    }
+
+    /** Checks that traffic really passes through the server (our own app goes through the tunnel). */
+    private fun selfTest() {
+        Thread.sleep(1500)
+        VpnStatus.check = "Проверяю связь…"
+        VpnStatus.set(VpnStatus.state)
+        var result = "Нет связи через сервер"
+        for (url in listOf("https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204")) {
+            val t0 = System.currentTimeMillis()
+            try {
+                val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 8000; c.readTimeout = 8000; c.instanceFollowRedirects = false
+                val code = c.responseCode
+                c.disconnect()
+                val ms = System.currentTimeMillis() - t0
+                AppLog.write("selftest $url -> $code in ${ms}ms")
+                if (code in 200..399) { result = "Связь через сервер есть · $ms мс"; break }
+            } catch (e: Exception) {
+                AppLog.write("selftest $url failed: $e")
+                result = "Нет связи через сервер: ${e.javaClass.simpleName}"
+            }
+        }
+        if (VpnStatus.state == VpnState.CONNECTED) {
+            VpnStatus.check = result
             VpnStatus.set(VpnStatus.state)
         }
     }
@@ -286,6 +321,7 @@ class FortVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     override fun writeDebugMessage(message: String) {
         Log.d(TAG, message)
+        AppLog.write("debug: $message")
     }
 
     // ---------- PlatformInterface (adapted from sing-box-for-android, GPL-3.0) ----------

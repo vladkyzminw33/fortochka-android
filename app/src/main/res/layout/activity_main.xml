@@ -37,6 +37,9 @@
         <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:gravity="center" android:text=""
             android:textColor="@color/muted" android:textSize="14sp" />
+        <TextView android:id="@+id/check" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:gravity="center" android:text=""
+            android:textColor="@color/muted" android:textSize="14sp" />
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="28dp" android:background="@drawable/card"
@@ -84,6 +87,10 @@
                 android:layout_marginTop="8dp" android:text="Российские сайты — напрямую, без VPN"
                 android:textSize="15sp" />
         </LinearLayout>
+
+        <Button android:id="@+id/log" android:layout_width="match_parent" android:layout_height="46dp"
+            android:layout_marginTop="16dp" android:background="@drawable/btn_ghost"
+            android:text="Журнал (для поддержки)" android:textAllCaps="false" android:textColor="@color/text" />
 
         <TextView android:id="@+id/version" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="20dp" android:gravity="center" android:textColor="#5D74A8"

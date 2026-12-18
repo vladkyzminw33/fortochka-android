@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private lateinit var powerIcon: ImageView
     private lateinit var status: TextView
     private lateinit var sub: TextView
+    private lateinit var check: TextView
     private lateinit var server: TextView
     private lateinit var key: EditText
     private lateinit var mode: RadioGroup
@@ -47,6 +48,7 @@ class MainActivity : Activity() {
         powerIcon = findViewById(R.id.powerIcon)
         status = findViewById(R.id.status)
         sub = findViewById(R.id.sub)
+        check = findViewById(R.id.check)
         server = findViewById(R.id.server)
         key = findViewById(R.id.key)
         mode = findViewById(R.id.mode)
@@ -62,6 +64,7 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.save).setOnClickListener { saveKey() }
         appsBtn.setOnClickListener { startActivity(Intent(this, AppsActivity::class.java)) }
+        findViewById<Button>(R.id.log).setOnClickListener { showLog() }
 
         bindingUi = true
         key.setText(Prefs.key)
@@ -185,6 +188,28 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun showLog() {
+        val text = AppLog.dump()
+        val tv = TextView(this).apply {
+            setText(text)
+            setTextIsSelectable(true)
+            textSize = 11f
+            typeface = android.graphics.Typeface.MONOSPACE
+            setPadding(32, 24, 32, 24)
+        }
+        val sv = android.widget.ScrollView(this).apply { addView(tv) }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Журнал")
+            .setView(sv)
+            .setPositiveButton("Скопировать") { _, _ ->
+                val cm = getSystemService(ClipboardManager::class.java)
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Форточка журнал", text))
+                toast("Журнал скопирован — отправьте его в поддержку")
+            }
+            .setNegativeButton("Закрыть", null)
+            .show()
+    }
+
     private fun renderApps() {
         val n = when (Prefs.mode) {
             Prefs.MODE_INCLUDE -> Prefs.includeApps.size
@@ -228,9 +253,12 @@ class MainActivity : Activity() {
                 val err = VpnStatus.error
                 sub.text = err ?: "Нажмите кнопку, чтобы открыть форточку"
                 sub.setTextColor(getColor(if (err != null) R.color.red else R.color.muted))
+                check.text = ""
                 return
             }
         }
         sub.setTextColor(getColor(R.color.muted))
+        check.text = VpnStatus.check
+        check.setTextColor(getColor(if (VpnStatus.check.startsWith("Нет")) R.color.red else R.color.green))
     }
 }

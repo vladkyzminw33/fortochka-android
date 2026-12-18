@@ -43,7 +43,7 @@ object Config {
         return o
     }
 
-    fun build(s: Server, mode: String, apps: Set<String>, ruDirect: Boolean, geosite: String?, geoip: String?, selfPackage: String): String {
+    fun build(s: Server, mode: String, apps: Set<String>, ruDirect: Boolean, geosite: String?, geoip: String?, selfPackage: String, logPath: String? = null): String {
         val tun = obj(
             "type" to "tun",
             "tag" to "tun-in",
@@ -91,7 +91,7 @@ object Config {
         if (ruDirect && geosite != null) dns.put("rules", arr(obj("rule_set" to arr("geosite-ru"), "server" to "dns-local")))
 
         return obj(
-            "log" to obj("level" to "warn", "timestamp" to true),
+            "log" to obj("level" to "info", "timestamp" to true).apply { if (logPath != null) put("output", logPath) },
             "dns" to dns,
             "inbounds" to arr(tun),
             "outbounds" to arr(outbound(s), obj("type" to "direct", "tag" to "direct")),
