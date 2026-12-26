@@ -210,7 +210,7 @@ class FortVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                 c.disconnect()
                 val ms = System.currentTimeMillis() - t0
                 AppLog.write("selftest $url -> $code in ${ms}ms")
-                if (code in 200..399) { result = "Связь через сервер есть · $ms мс"; break }
+                if (code in 200..399) { result = "Связь через сервер есть · $ms мс${speedTest()}"; break }
             } catch (e: Exception) {
                 AppLog.write("selftest $url failed: $e")
                 result = "Нет связи через сервер: ${e.javaClass.simpleName}"
@@ -220,6 +220,35 @@ class FortVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             VpnStatus.check = result
             VpnStatus.set(VpnStatus.state)
         }
+    }
+
+    /** Small requests can pass while larger downloads freeze (provider throttling), so fetch 1 MB as well. */
+    private fun speedTest(): String {
+        val want = 1_000_000
+        var got = 0
+        val t0 = System.currentTimeMillis()
+        try {
+            val c = java.net.URL("https://speed.cloudflare.com/__down?bytes=$want").openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 8000; c.readTimeout = 8000
+            try {
+                c.inputStream.use { input ->
+                    val buf = ByteArray(16384)
+                    while (System.currentTimeMillis() - t0 < 15000) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        got += n
+                    }
+                }
+            } finally {
+                c.disconnect()
+            }
+        } catch (e: Exception) {
+            AppLog.write("speed: stopped at $got bytes: $e")
+            return if (got > 0) " · загрузка обрывается" else ""
+        }
+        val ms = (System.currentTimeMillis() - t0).coerceAtLeast(1)
+        AppLog.write("speed: $got bytes in ${ms}ms")
+        return " · %.1f Мбит/с".format(got * 8 / 1000.0 / ms)
     }
 
     private fun friendly(e: Throwable): String {

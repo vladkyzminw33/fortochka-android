@@ -23,30 +23,42 @@ object NetMonitor {
         val cm = FortApp.connectivity
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) = update(network)
-            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = update(network)
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                if (defaultNetwork == network) update(network)
+            }
             override fun onLost(network: Network) {
                 if (defaultNetwork == network) update(null)
             }
         }
         val handler = Handler(thread.looper)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            cm.requestNetwork(
-                NetworkRequest.Builder()
-                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                    .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
-                    .build(),
-                cb, handler,
-            )
-        } else {
+        // Set the first value before registering, so it can't overwrite a newer one from the callback.
+        // Never take a VPN here: another VPN app may still be active and is about to be shut down.
+        defaultNetwork = cm.activeNetwork?.takeUnless { isVpn(it) }
+        val request = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
+            .build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            cm.registerBestMatchingNetworkCallback(request, cb, handler)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            cm.requestNetwork(request, cb, handler)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             cm.registerDefaultNetworkCallback(cb, handler)
+        } else {
+            cm.registerDefaultNetworkCallback(cb)
         }
         callback = cb
-        defaultNetwork = cm.activeNetwork
+    }
+
+    private fun isVpn(network: Network): Boolean {
+        val caps = FortApp.connectivity.getNetworkCapabilities(network) ?: return true
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
     }
 
     fun stop() {
         callback?.let { runCatching { FortApp.connectivity.unregisterNetworkCallback(it) } }
         callback = null
+        defaultNetwork = null
     }
 
     fun setListener(l: InterfaceUpdateListener?) {
@@ -55,9 +67,6 @@ object NetMonitor {
     }
 
     private fun update(network: Network?) {
-        if (network == defaultNetwork && network != null) {
-            // capabilities change on the same network: still re-report, interface may change
-        }
         defaultNetwork = network
         notifyListener(network)
     }

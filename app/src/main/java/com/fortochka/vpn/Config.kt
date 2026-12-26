@@ -71,6 +71,8 @@ object Config {
             obj("ip_is_private" to true, "outbound" to "direct"),
         )
         if (ruTags.length() > 0) rules.put(obj("rule_set" to ruTags, "outbound" to "direct"))
+        // QUIC inside a TCP tunnel stalls on lossy mobile networks: refuse it so apps (YouTube, Chrome) switch to TCP
+        rules.put(obj("network" to "udp", "port" to 443, "action" to "reject"))
 
         val route = obj(
             "rules" to rules,
